@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Unblocked Games Portal</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    body { background: #16181d; color: #ededed; font-family: sans-serif; margin: 0; }
+    h1 { text-align: center; margin-top: 16px;}
+    #games { display: grid; grid-template-columns: repeat(auto-fit,minmax(150px,1fr)); gap: 14px; max-width: 1000px; margin: 0 auto;}
+    .btn {
+      border: none; outline: none; font: inherit; cursor: pointer;
+      background: #262e4e; color: white; padding: 13px 7px;
+      border-radius: 12px; margin-bottom: 5px; min-height:60px;
+      transition: box-shadow .15s, background .13s;
+      font-size: 1rem;
+      box-shadow: 0 1px 3px #000b;
+      display: flex; flex-direction:column; align-items:center;
+    }
+    .btn:hover { background: #3c5286; box-shadow: 0 4px 12px #000a;}
+    .thumb { width:40px; height:40px; border-radius:8px; margin-bottom:4px; object-fit:cover; }
+    #playarea { display: flex; justify-content: center; margin:17px 1vw 25px 1vw; }
+    iframe { border:2px solid #333; border-radius:9px; min-height:440px; background:white; width:98vw; max-width:840px; }
+    @media (max-width:750px) {
+      iframe { min-height:300px; }
+    }
+    footer {text-align:center; margin:14px; color:#aaa;}
+  </style>
+</head>
+<body>
+  <h1>Unblocked Games Portal</h1>
+  <div id="games"></div>
+  <div id="playarea">
+    <iframe id="gameframe" style="display:none"></iframe>
+  </div>
+  <footer>
+    Loads of free & open web games.<br>
+    <small>Game content is from third-party hosts. Update this site by changing <code>index.html</code>!</small>
+  </footer>
+  <script>
+    // A big list of web-embeddable/open games!
+    const games = [
+      { name:"2048", url:"https://play2048.co/", img:"https://play2048.co/meta/apple-touch-icon.png" },
+      { name:"Hextris", url:"https://hextris.io/", img:"https://hextris.io/icon.png" },
+      { name:"Tetris", url:"https://freetetris.org/game.php", img:"https://freetetris.org/favicon/apple-icon-180.png" },
+      { name:"Minesweeper", url:"https://minesweeper.online/", img:"https://minesweeper.online/favicon.ico" },
+      { name:"Snake", url:"https://playsnake.org/", img:"https://playsnake.org/favicon.ico" },
+      { name:"Pong", url:"https://ponggame.org/", img:"https://ponggame.org/favicon.ico" },
+      { name:"Pacman", url:"https://www.classicgames.me/games/pacman.html", img:"https://www.classicgames.me/ico/pacman.png" },
+      { name:"Flappy Bird", url:"https://flappybird.io/", img:"https://flappybird.io/favicon.ico" },
+      { name:"Dino Game", url:"https://chromedino.com/", img:"https://chromedino.com/favicon.ico" },
+      { name:"Tic Tac Toe", url:"https://playtictactoe.org/", img:"https://playtictactoe.org/favicon.ico" },
+      { name:"Solitaire", url:"https://www.google.com/fbx?fbx=solitaire", img:"https://www.svgrepo.com/show/304532/solitaire.svg" },
+      { name:"Chess", url:"https://www.chess.com/play/computer", img:"https://www.chess.com/bundles/web/images/apple-touch-icon.4a846a05.png" },
+      { name:"Checkers", url:"https://www.gamesforthebrain.com/game/checkers/", img:"https://www.gamesforthebrain.com/favicon.ico" },
+      { name:"Sudoku", url:"https://sudoku.com/", img:"https://sudoku.com/favicon.ico" },
+      { name:"Breakout", url:"https://www.retrogames.cc/embed/44159-arkanoid-(usa).html", img:"https://static.retrogames.cc/resources/icongame.png" },
+      { name:"Super Mario Bros (NES)", url:"https://www.retrogames.cc/embed/41085-super-mario-bros.-(world).html", img:"https://static.retrogames.cc/resources/icongame.png" },
+      { name:"Donkey Kong", url:"https://www.retrogames.cc/embed/41060-donkey-kong-ju.24.html", img:"https://static.retrogames.cc/resources/icongame.png" },
+      { name:"Galaga", url:"https://www.retrogames.cc/embed/40823-galaga-(namco)-u.html", img:"https://static.retrogames.cc/resources/icongame.png" },
+      { name:"Q*Bert", url:"https://www.retrogames.cc/embed/41862-q-bert-(usa).html", img:"https://static.retrogames.cc/resources/icongame.png" },
+      { name:"Contra", url:"https://www.retrogames.cc/embed/41099-contra-j-u-e.html", img:"https://static.retrogames.cc/resources/icongame.png" },
+      { name:"Street Fighter II", url:"https://www.retrogames.cc/embed/40630-street-fighter-ii-the-world-warrior.html", img:"https://static.retrogames.cc/resources/icongame.png" },
+      { name:"Asteroids", url:"https://www.classicgames.me/games/asteroids.html", img:"https://www.classicgames.me/ico/asteroids.png" },
+      { name:"Crossy Road", url:"https://crossyroadunblocked.github.io/", img:"https://crossyroadunblocked.github.io/favicon.ico" },
+      { name:"Cookie Clicker", url:"https://orteil.dashnet.org/cookieclicker/", img:"https://orteil.dashnet.org/cookieclicker/favicon.ico" },
+      { name:"Slope", url:"https://slopegame.com/game/slope", img:"https://slopegame.com/favicon.ico" },
+      { name:"Google Gravity", url:"https://mrdoob.com/projects/chromeexperiments/google-gravity/", img:"https://mrdoob.com/favicon.ico" },
+      { name:"Paper.io 2", url:"https://paper-io.com/", img:"https://paper-io.com/favicon.ico" },
+      { name:"Agar.io", url:"https://agar.io/", img:"https://agar.io/favicon.ico" },
+      { name:"Slither.io", url:"https://slither.io/", img:"https://slither.io/favicon.ico" },
+      { name:"1v1.LOL", url:"https://1v1.lol/", img:"https://1v1.lol/assets/favicon.7bbbee68.ico" },
+      { name:"Shell Shockers", url:"https://shellshock.io/", img:"https://shellshock.io/favicon.ico" },
+      { name:"Krunker.io", url:"https://krunker.io/", img:"https://krunker.io/favicon.ico" },
+      { name:"Basketball Stars", url:"https://basketballstars.games/", img:"https://basketballstars.games/favicon.ico" },
+      { name:"Tunnel Rush", url:"https://tunnelrushgames.com/", img:"https://tunnelrushgames.com/apple-touch-icon.png"},
+      { name:"Grindcraft", url:"https://grindcraft.com/", img:"https://grindcraft.com/favicon.ico" },
+      { name:"Cut the Rope", url:"https://cuttherope.fun/", img:"https://cuttherope.fun/favicon.ico" },
+      { name:"BitLife", url:"https://bitlifeonline.com/", img:"https://bitlifeonline.com/favicon.ico" },
+      { name:"Cat Ninja", url:"https://catninja.org/", img:"https://catninja.org/favicon.ico" },
+      { name:"Fireboy and Watergirl", url:"https://fireboyandwatergirl.co/", img:"https://fireboyandwatergirl.co/favicon.ico" },
+      { name:"Vex 5", url:"https://vex5.online/", img:"https://vex5.online/favicon.ico" },
+      { name:"Happy Wheels Demo", url:"https://happywheelskappsp.github.io/", img:"https://happywheelskappsp.github.io/favicon.ico" },
+      { name:"Moto X3M", url:"https://motox3m.co/", img:"https://motox3m.co/favicon.ico" },
+      // You can always add more!
+    ];
+
+    const gamesDiv = document.getElementById('games');
+    const iframe = document.getElementById('gameframe');
+
+    games.forEach(game => {
+      let btn = document.createElement('button');
+      btn.className = 'btn';
+      btn.innerHTML = `<img class="thumb" src="${game.img}" alt="">${game.name}`;
+      btn.onclick = () => {
+        iframe.src = game.url;
+        iframe.style.display = "block";
+        window.scrollTo({ top: iframe.offsetTop - 20, behavior: 'smooth' });
+      };
+      gamesDiv.appendChild(btn);
+    });
+  </script>
+</body>
+</html>
